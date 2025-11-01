@@ -10,6 +10,7 @@ import {
 import { ParsedFlow } from "../models/ParsedFlow";
 import { GetRuleDefinitions } from "./GetRuleDefinitions";
 import { scan2 } from "./Scan";
+import { applyFlowDescriptionSuppressions } from "./FlowDescriptionSuppressor";
 
 const { IS_NEW_SCAN_ENABLED: isNewScanEnabled, OVERRIDE_CONFIG: overrideConfig } = process.env;
 
@@ -69,13 +70,15 @@ export function ScanFlows(flows: Flow[], ruleOptions?: IRulesConfig): ScanResult
           if (result.severity !== rule.severity) {
             result.severity = rule.severity as string;
           }
-          ruleResults.push(result);
+          ruleResults.push(applyFlowDescriptionSuppressions(result, flow));
         } else {
-          ruleResults.push(new RuleResult(rule, []));
+          ruleResults.push(applyFlowDescriptionSuppressions(new RuleResult(rule, []), flow));
         }
       } catch (error) {
         const message = `Something went wrong while executing ${rule.name} in the Flow: ${flow.name} with error ${error}`;
-        ruleResults.push(new RuleResult(rule, [], message));
+        ruleResults.push(
+          applyFlowDescriptionSuppressions(new RuleResult(rule, [], message), flow)
+        );
       }
     }
     flowResults.push(new ScanResult(flow, ruleResults));

@@ -33,6 +33,34 @@ describe("MissingFaultPath", () => {
     expect(occurringResults).toHaveLength(0);
   });
 
+  it("should allow node description to suppress MissingFaultPath via @SuppressWarnings", async () => {
+    const suppressUri = path.join(
+      __dirname,
+      "../assets/example-flows/force-app/main/default/flows/Missing_Error_Handler_SuppressWarnings.flow-meta.xml"
+    );
+    const flows: Flow[] = await parse([suppressUri]);
+    const results: ScanResult[] = scan(flows);
+    const missingFaultPathResult = results[0].ruleResults.find(
+      (ruleResult: RuleResult) => ruleResult.ruleName === "MissingFaultPath"
+    ) as RuleResult;
+
+    expect(missingFaultPathResult.occurs).toBe(false);
+  });
+
+  it("should allow flow description to suppress MissingFaultPath via @SuppressWarnings", async () => {
+    const suppressUri = path.join(
+      __dirname,
+      "../assets/example-flows/force-app/main/default/flows/Missing_Error_Handler_FlowSuppressWarnings.flow-meta.xml"
+    );
+    const flows: Flow[] = await parse([suppressUri]);
+    const results: ScanResult[] = scan(flows);
+    const missingFaultPathResult = results[0].ruleResults.find(
+      (ruleResult: RuleResult) => ruleResult.ruleName === "MissingFaultPath"
+    ) as RuleResult;
+
+    expect(missingFaultPathResult.occurs).toBe(false);
+  });
+
   // eslint-disable-next-line jest/no-disabled-tests
   it.skip("should not occur when actionName is suppressed", async () => {
     process.env.IS_NEW_SCAN_ENABLED = "true";
