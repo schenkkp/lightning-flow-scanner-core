@@ -4,6 +4,7 @@ import { AdvancedConfig } from "../interfaces/AdvancedRuleConfig";
 import { AdvancedRuleDefinition } from "../interfaces/AdvancedRuleDefintion";
 import { AdvancedSuppression } from "../interfaces/AdvancedSuppression";
 import { IRuleDefinition, ResultDetails } from "../internals/internals";
+import { applyFlowDescriptionSuppressions } from "../libs/FlowDescriptionSuppressor";
 import { Flow } from "./Flow";
 import { RuleCommon } from "./RuleCommon";
 import { RuleInfo } from "./RuleInfo";
@@ -75,6 +76,7 @@ export abstract class AdvancedRule
     }
 
     ruleResult = generalSuppressions(ruleResult, userFlowSuppressions);
+    ruleResult = applyFlowDescriptionSuppressions(ruleResult, flow);
 
     return ruleResult;
   }
